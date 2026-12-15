@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GMM - Guided Mobility & Mindfulness</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --primary: #1B4332;
+      --accent: #2D6A4F;
+      --highlight: #D8F3DC;
+      --amber: #FFF3CD;
+      --amber-text: #856404;
+      --danger: #D90429;
+      --text: #1A1A1A;
+      --muted: #525252;
+      --border: #E0DDD7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #E5E5E5; display: flex; justify-content: center; color: var(--text); }
+    .phone-frame { width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; padding-bottom: 88px; }
+    header { background: var(--primary); color: white; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+    header span { font-size: 13px; opacity: 0.9; display: block; }
+    .lang-select { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 8px 10px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+    .lang-select option { color: black; }
+    .screen { display: none; padding: 18px; animation: fadeIn 0.2s ease-in; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .card { background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    h2 { font-size: 22px; margin: 0 0 8px 0; color: var(--primary); }
+    p { font-size: 17px; line-height: 1.45; margin: 0 0 12px 0; color: var(--muted); }
+    .btn { width: 100%; padding: 18px; font-size: 20px; font-weight: 700; border: none; border-radius: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.1s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-done { background: var(--highlight); color: var(--primary); border: 2px solid var(--accent); }
+    .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); margin-top: 10px; }
+    .btn-danger { background: #FFE5EC; color: var(--danger); border: 2px solid var(--danger); margin-top: 10px; font-size: 17px; padding: 14px; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; background: var(--highlight); color: var(--primary); margin-bottom: 8px; }
+    .badge-amber { background: var(--amber); color: var(--amber-text); }
+    .camera-box { width: 100%; height: 220px; background: #111; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #ccc; margin-bottom: 12px; position: relative; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .neighbor-card { border-left: 6px solid var(--accent); padding-left: 14px; margin-bottom: 14px; }
+    .neighbor-name { font-size: 20px; font-weight: 700; color: var(--text); }
+    .neighbor-meta { font-size: 15px; color: var(--muted); margin: 4px 0 10px 0; }
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: white; border-top: 2px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px; }
+    nav button { background: none; border: none; padding: 8px 4px; font-size: 13px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    nav button.active { color: var(--primary); background: var(--highlight); border-radius: 12px; }
+    nav button span.icon { font-size: 22px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 17px; }
+    .status-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <header>
+      <div><h1>GMM Care</h1><span>Guided Mobility & Mindfulness</span></div>
+      <select id="langSelect" class="lang-select" onchange="updateLanguage()">
+        <option value="en-IN">English</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
+        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+      </select>
+    </header>
+
+    <section id="home" class="screen active">
+      <div class="card">
+        <span class="badge">☀️ Morning Routine • Offline AI Ready</span>
+        <h2 id="greetingText">Namaskara, Ramesh Ji</h2>
+        <p id="subGreeting">Your family is connected. Tap below to let them know you are doing well today.</p>
+        <button id="checkinBtn" class="btn btn-primary" onclick="completeCheckIn()">✅ I Am Doing Well Today</button>
+      </div>
+      <div class="card">
+        <span class="badge badge-amber">💊 Next Medicine & Diet</span>
+        <h2>1 White Tablet (BP Care)</h2>
+        <p>Take <strong>after breakfast</strong> with 1 full glass of warm water (8:30 AM).</p>
+        <button id="medBtn" class="btn btn-primary" onclick="markMedTaken()">🥛 Mark Taken & Hear Guidance</button>
+      </div>
+      <div class="card">
+        <span class="badge">🚶 Daily Gentle Mobility</span>
+        <h2>Steps Today: <span id="stepCount">1,240</span> / 2,500</h2>
+        <p>Slow, steady indoor or park walking keeps joints flexible.</p>
+        <button class="btn btn-outline" onclick="addSteps()">👟 Simulate +150 Steps (Sensor Demo)</button>
+      </div>
+    </section>
+
+    <section id="scan" class="screen">
+      <div class="card">
+        <span class="badge">📷 On-Device Vision OCR</span>
+        <h2>Scan Prescription / Strip</h2>
+        <p>Hold any medicine strip or doctor note in front of the camera for plain-language audio.</p>
+        <div class="camera-box" id="cameraBox"><video id="videoPreview" autoplay playsinline></video></div>
+        <button class="btn btn-outline" onclick="startCamera()">🎥 Open Phone Camera</button>
+        <button class="btn btn-primary" style="margin-top: 10px;" onclick="scanPrescription()">🔍 Read & Simplify Prescription</button>
+      </div>
+      <div id="scanResult" class="card" style="display:none; border-color: var(--accent);">
+        <span class="badge">✨ Simplified Summary (Private on Device)</span>
+        <h2>Tab. Amlodipine 5mg + Vitamin D3</h2>
+        <p>• <strong>Morning (After Food):</strong> 1 Blood Pressure Tablet<br>• <strong>Afternoon (After Lunch):</strong> 1 Vitamin Tablet<br>• <strong>Diet Tip:</strong> Drink 2 glasses of water before noon.</p>
+        <button class="btn btn-primary" onclick="speakRx()">🔊 Listen in Selected Language</button>
+      </div>
+    </section>
+
+    <section id="walk" class="screen">
+      <div class="card">
+        <span class="badge">🤝 Combat Loneliness Safely</span>
+        <h2>Nearby Walk & Talk Circle</h2>
+        <p>Connect with verified retirees within <strong>800m</strong> in your apartment or park.</p>
+        <button id="readyWalkBtn" class="btn btn-primary" onclick="toggleWalkReady()">🟢 Signal: Free for Morning Walk</button>
+      </div>
+      <div class="card">
+        <div class="neighbor-card">
+          <div class="badge">✅ Family Approved • 350m Away</div>
+          <div class="neighbor-name">Suresh Rao (67)</div>
+          <div class="neighbor-meta">Speaks Kannada, English • Slow Pace • Lotus Park Gate 2</div>
+          <button class="btn btn-primary" onclick="connectBuddy('Suresh Rao')">📞 Voice Call / Say Hello</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="neighbor-card">
+          <div class="badge">✅ Family Approved • 500m Away</div>
+          <div class="neighbor-name">Meera Kulkarni (64)</div>
+          <div class="neighbor-meta">Speaks Hindi, Kannada • Evening Bench Chat • Clubhouse</div>
+          <button class="btn btn-outline" onclick="connectBuddy('Meera Kulkarni')">🎙️ Send Quick Voice Greeting</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="family" class="screen">
+      <div class="card">
+        <span class="badge">👨‍👩‍👧 Intergenerational Care Loop</span>
+        <h2>Family Dashboard (Priya's View)</h2>
+        <p>Zero intrusive calls—instant peace of mind while you are at work.</p>
+        <div class="status-row"><span>Morning Check-In</span><strong id="famCheckin" style="color: #856404;">⏳ Pending</strong></div>
+        <div class="status-row"><span>Morning Medicine & Meal</span><strong id="famMed" style="color: #856404;">⏳ Due 8:30 AM</strong></div>
+        <div class="status-row"><span>Walk & Talk Companion</span><strong id="famWalk">Not Scheduled</strong></div>
+        <div class="status-row"><span>Activity Sensor Status</span><strong id="famSensor" style="color: var(--accent);">Active (1,240 steps)</strong></div>
+        <button class="btn btn-danger" onclick="simulateAlert()">⚠️ Simulate Inactivity Anomaly Alert</button>
+      </div>
+    </section>
+
+    <nav>
+      <button class="active" onclick="switchTab('home', this)"><span class="icon">🏠</span>Home</button>
+      <button onclick="switchTab('scan', this)"><span class="icon">📷</span>Scan Rx</button>
+      <button onclick="switchTab('walk', this)"><span class="icon">🚶</span>Walk & Talk</button>
+      <button onclick="switchTab('family', this)"><span class="icon">💚</span>Family View</button>
+    </nav>
+  </div>
+
+  <script>
+    let steps = 1240;
+    let currentLang = 'en-IN';
+
+    const voiceScripts = {
+      'en-IN': {
+        checkin: "Thank you Ramesh Ji. Your daily check-in is complete and Priya has been notified.",
+        med: "Great job. Morning blood pressure tablet marked taken after breakfast. Remember to drink a glass of water.",
+        rx: "Morning after food, take one blood pressure tablet. Afternoon after lunch, take one vitamin tablet.",
+        walk: "Your Walk and Talk status is now live for verified neighbors near Lotus Park."
+      },
+      'hi-IN': {
+        checkin: "धन्यवाद रमेश जी। आपकी सुबह की जानकारी परिवार को भेज दी गई है।",
+        med: "बहुत अच्छा। सुबह की दवा दर्ज कर ली गई है। कृपया एक गिलास पानी जरूर पिएं।",
+        rx: "सुबह नाश्ते के बाद ब्लड प्रेशर की एक गोली लें, और दोपहर खाने के बाद विटामिन की गोली लें।",
+        walk: "आपका वॉक एंड टॉक स्टेटस चालू है। पास के साथी अब आपसे जुड़ सकते हैं।"
+      },
+      'kn-IN': {
+        checkin: "ಧನ್ಯವಾದಗಳು ರಮೇಶ್ ಅವರೇ. ನಿಮ್ಮ ಇಂದಿನ ಆರೋಗ್ಯ ಮಾಹಿತಿಯನ್ನು ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+        med: "ಉತ್ತಮ. ಬೆಳಗಿನ ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡಿರುವುದನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಒಂದು ಲೋಟ ನೀರು ಕುಡಿಯಿರಿ.",
+        rx: "ಬೆಳಗ್ಗೆ ತಿಂಡಿಯ ನಂತರ ಒಂದು ಬಿಪಿ ಮಾತ್ರೆ, ಮತ್ತು ಮಧ್ಯಾಹ್ನ ಊಟದ ನಂತರ ಒಂದು ವಿಟಮಿನ್ ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳಿ.",
+        walk: "ನಿಮ್ಮ ವಾಕ್ ಮತ್ತು ಟಾಕ್ ಸ್ಥಿತಿ ಸಕ್ರಿಯವಾಗಿದೆ. ಹತ್ತಿರದ ಸ್ನೇಹಿತರು ಈಗ ಸಂಪರ್ಕಿಸಬಹುದು."
+      }
+    };
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = currentLang;
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function updateLanguage() {
+      currentLang = document.getElementById('langSelect').value;
+      speak(voiceScripts[currentLang].checkin);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function completeCheckIn() {
+      const btn = document.getElementById('checkinBtn');
+      btn.className = 'btn btn-done';
+      btn.innerHTML = '💚 Checked In Today (Family Notified)';
+      document.getElementById('famCheckin').innerHTML = '✅ Done (Just now)';
+      document.getElementById('famCheckin').style.color = '#1B4332';
+      speak(voiceScripts[currentLang].checkin);
+    }
+
+    function markMedTaken() {
+      const btn = document.getElementById('medBtn');
+      btn.className = 'btn btn-done';
+      btn.innerHTML = '✅ Taken After Breakfast';
+      document.getElementById('famMed').innerHTML = '✅ Taken + Meal Logged';
+      document.getElementById('famMed').style.color = '#1B4332';
+      speak(voiceScripts[currentLang].med);
+    }
+
+    function addSteps() {
+      steps += 150;
+      document.getElementById('stepCount').innerText = steps.toLocaleString();
+      document.getElementById('famSensor').innerText = `Active (${steps.toLocaleString()} steps)`;
+    }
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        document.getElementById('videoPreview').srcObject = stream;
+      } catch (e) {
+        alert('Camera permission blocked or unavailable on desktop—click "Read & Simplify Prescription" to preview OCR output.');
+      }
+    }
+
+    function scanPrescription() {
+      document.getElementById('scanResult').style.display = 'block';
+      speakRx();
+    }
+
+    function speakRx() { speak(voiceScripts[currentLang].rx); }
+
+    function toggleWalkReady() {
+      const btn = document.getElementById('readyWalkBtn');
+      btn.className = 'btn btn-done';
+      btn.innerHTML = '🚶 Live: Ready for Park Walk';
+      document.getElementById('famWalk').innerText = 'Open for Walk (Lotus Park)';
+      speak(voiceScripts[currentLang].walk);
+    }
+
+    function connectBuddy(name) {
+      document.getElementById('famWalk').innerText = `Walking with ${name} (Approved)`;
+      document.getElementById('famWalk').style.color = '#1B4332';
+      speak(`Connecting you with ${name} for a morning walk.`);
+      alert(`Connected with ${name}! Family notified of safe park meetup.`);
+    }
+
+    function simulateAlert() {
+      document.getElementById('famSensor').innerText = '⚠️ Unusual Inactivity (2 hrs)';
+      document.getElementById('famSensor').style.color = '#D90429';
+      alert('Family Alert Triggered: No phone movement detected for 2 hours. Sending gentle audio chime to senior phone first.');
+    }
+  </script>
+</body>
+</html>
